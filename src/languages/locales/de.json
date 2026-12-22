@@ -1028,6 +1028,10 @@
         "title": "Bei Gerätewechsel pausieren",
         "description": "Pausiert die Wiedergabe automatisch, wenn sich das Audioausgabegerät ändert."
       },
+      "even_loudness": {
+        "title": "Gleiche Lautstärke",
+        "description": "Spielt leise und laute Songs ungefähr gleich laut ab."
+      },
       "download_current_song": {
         "title": "Aktuellen Titel herunterladen",
         "description": "Lädt den aktuell wiedergegebenen Titel als MP3-Datei herunter."

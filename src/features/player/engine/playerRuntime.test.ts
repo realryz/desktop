@@ -1,12 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const mocks = vi.hoisted(() => ({ resolvePlaybackStream: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  resolvePlaybackStream: vi.fn(),
+  measureTrackLoudness: vi.fn(),
+}));
 
 vi.mock("./streamResolver", () => ({
   resolvePlaybackStream: mocks.resolvePlaybackStream,
 }));
 
+vi.mock("./trackLoudness", () => ({
+  measureTrackLoudness: mocks.measureTrackLoudness,
+  trackLoudnessGain: () => 0.5,
+}));
+
 import { playerRuntime, PlayerRuntime } from "./playerRuntime";
+import { pitchShifter } from "./pitchShifter";
 import { usePlayerStore } from "../store/playerStore";
 import { linerDb } from "@/shared/storage";
 import type { Track } from "@/shared/types";
@@ -190,6 +199,7 @@ describe("PlayerRuntime audio caching", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     mocks.resolvePlaybackStream.mockReset();
+    mocks.measureTrackLoudness.mockReset();
   });
 
   it("plays directly from linerDb cache when audio blob exists without resolving a stream", async () => {
@@ -214,6 +224,40 @@ describe("PlayerRuntime audio caching", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(playSpy).toHaveBeenCalled();
     expect(usePlayerStore.getState().status).toBe("playing");
+  });
+
+  it("measures the next song only when even loudness is on", async () => {
+    const song: Track = { ...track, id: "loud-track" };
+    const blob = new Blob(["fake-opus-data"], { type: "audio/webm" });
+    await linerDb.putAudio(song.id, blob, "audio/webm");
+
+    await playerRuntime!.preloadTrack(song);
+    expect(mocks.measureTrackLoudness).not.toHaveBeenCalled();
+
+    usePlayerStore.setState({ evenLoudness: true });
+    await playerRuntime!.preloadTrack(song);
+    usePlayerStore.setState({ evenLoudness: false });
+    expect(mocks.measureTrackLoudness).toHaveBeenCalledWith(
+      song,
+      expect.any(Function),
+    );
+  });
+
+  it("applies the loudness gain while even loudness is on", () => {
+    vi.spyOn(pitchShifter, "attach").mockImplementation(() => {});
+    vi.spyOn(pitchShifter, "isAttached").mockReturnValue(true);
+    const updateSpy = vi
+      .spyOn(pitchShifter, "update")
+      .mockImplementation(() => {});
+
+    usePlayerStore.setState({ evenLoudness: true });
+    expect(updateSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ loudnessGain: 0.5 }),
+    );
+    usePlayerStore.setState({ evenLoudness: false });
+    expect(updateSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ loudnessGain: 1 }),
+    );
   });
 
   it("fetches, plays, and saves to linerDb on cache miss", async () => {

@@ -9,6 +9,7 @@ import { isLocalTrackId } from "@/shared/media/local";
 import { isSavedTrack } from "@/shared/media/saved";
 import { pitchShifter } from "./pitchShifter";
 import { FLAT_EQ, isEqActive } from "./equalizer";
+import { measureTrackLoudness, trackLoudnessGain } from "./trackLoudness";
 import {
   applyAudioSink,
   evaluateOutputChange,
@@ -175,11 +176,15 @@ export class PlayerRuntime {
         state.isReverbEnabled !== prevState.isReverbEnabled ||
         state.reverbLevel !== prevState.reverbLevel ||
         state.isEqEnabled !== prevState.isEqEnabled ||
-        state.eqGains !== prevState.eqGains
+        state.eqGains !== prevState.eqGains ||
+        state.evenLoudness !== prevState.evenLoudness
       ) {
         const rate = state.playbackRate ?? 1;
         const preservesPitch = !state.isPitchLinked;
         this.applyPlaybackRateAndPitch(rate, preservesPitch);
+      }
+      if (state.evenLoudness && !prevState.evenLoudness && state.currentTrack) {
+        void this.evenOutLoudness(state.currentTrack);
       }
     });
 
@@ -582,7 +587,9 @@ export class PlayerRuntime {
       const reverbLevel = store.reverbLevel ?? 0.35;
       const isEqEnabled = store.isEqEnabled ?? false;
       const eqGains = store.eqGains ?? FLAT_EQ;
+      const evenLoudness = store.evenLoudness ?? false;
       const needsEffects =
+        evenLoudness ||
         isReverbEnabled ||
         isEqActive(isEqEnabled, eqGains) ||
         (!isPitchLinked && Math.abs(pitchSemitones) >= 0.05);
@@ -595,10 +602,29 @@ export class PlayerRuntime {
         reverbLevel,
         isEqEnabled,
         eqGains,
+        loudnessGain: evenLoudness
+          ? trackLoudnessGain(this.attachedTrackId)
+          : 1,
       });
     } catch (err) {
       console.error("[PlayerRuntime] applyPlaybackRateAndPitch error:", err);
     }
+  }
+
+  private async loadStoredAudio(track: Track): Promise<Blob | undefined> {
+    if (!isLocalTrackId(track.id) && !isSavedTrack(track.id))
+      return (await linerDb.getAudio(track.id))?.blob;
+    const { url } = await resolvePlaybackStream(track);
+    return url ? (await fetch(url)).blob() : undefined;
+  }
+
+  private async evenOutLoudness(track: Track, blob?: Blob): Promise<void> {
+    if (!usePlayerStore.getState().evenLoudness) return;
+    await measureTrackLoudness(
+      track,
+      async () => blob ?? (await this.loadStoredAudio(track)),
+    );
+    if (this.attachedTrackId === track.id) this.applyPlaybackRateAndPitch();
   }
 
   private cancelFade(): void {
@@ -748,12 +774,18 @@ export class PlayerRuntime {
   }
 
   public async preloadTrack(track: Track): Promise<void> {
-    if (isLocalTrackId(track.id) || isSavedTrack(track.id)) return;
+    if (isLocalTrackId(track.id) || isSavedTrack(track.id)) {
+      void this.evenOutLoudness(track);
+      return;
+    }
     if (this.currentTrackId === track.id) return;
     if (this.preloadingTrackId === track.id) return;
 
     const cached = await linerDb.getAudio(track.id);
-    if (cached) return;
+    if (cached) {
+      void this.evenOutLoudness(track, cached.blob);
+      return;
+    }
 
     this.preloadAbortController?.abort();
     const controller = new AbortController();
@@ -780,6 +812,7 @@ export class PlayerRuntime {
           ))
         )
           return;
+        void this.evenOutLoudness(track, blob);
         log(
           "green",
           "preload",
@@ -918,6 +951,7 @@ export class PlayerRuntime {
         void linerDb.putTrack(track);
         const blobUrl = URL.createObjectURL(cachedAudio.blob);
         this.attachSource(blobUrl, true, track.id);
+        void this.evenOutLoudness(track, cachedAudio.blob);
         this.audio.volume = 0;
         this.audio.load();
         this.applyPlaybackRateAndPitch();
@@ -1004,6 +1038,7 @@ export class PlayerRuntime {
       this.releaseStream();
       const url = stream.blob ? URL.createObjectURL(stream.blob) : stream.url;
       this.attachSource(url, Boolean(stream.blob), track.id);
+      void this.evenOutLoudness(track, stream.blob);
       this.attachedFromLiner = Boolean(stream.fromLiner);
       this.releaseActiveStream = stream.release ?? null;
       this.watchFullSource(track.id, stream);
@@ -1346,6 +1381,7 @@ export class PlayerRuntime {
       try {
         const blob = await this.downloadAudioBlob(stream, signal);
         if (!blob || signal.aborted) return;
+        void this.evenOutLoudness(track, blob);
         if (generation !== audioCache.currentGeneration()) return;
         // metadata first: saving the audio tells the cached songs list to reload
         await linerDb.putTrack(track);

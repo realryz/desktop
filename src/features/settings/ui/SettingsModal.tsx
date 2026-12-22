@@ -111,6 +111,11 @@ const SETTING_ITEMS: { tabId: TabId; titleKey: string; descKey?: string }[] = [
     titleKey: "settings.audio.pause_on_device_change.title",
     descKey: "settings.audio.pause_on_device_change.description",
   },
+  {
+    tabId: "Playback",
+    titleKey: "settings.audio.even_loudness.title",
+    descKey: "settings.audio.even_loudness.description",
+  },
 
   // Shortcuts
   {

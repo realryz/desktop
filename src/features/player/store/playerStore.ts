@@ -77,6 +77,7 @@ export interface SessionState {
   accentVariant: AccentVariant;
   audioOutputDeviceId: string;
   pauseOnDeviceChange: boolean;
+  evenLoudness: boolean;
   autoplaySimilar: boolean;
   trackDoubleClickBehavior: TrackDoubleClickBehavior;
   defaultPlaybackContext: DefaultPlaybackContext;
@@ -138,6 +139,7 @@ export interface PlayerStore extends PlayerState {
   setAccentVariant: (variant: AccentVariant) => void;
   setAudioOutputDeviceId: (deviceId: string) => void;
   setPauseOnDeviceChange: (value: boolean) => void;
+  setEvenLoudness: (value: boolean) => void;
   setAutoplaySimilar: (value: boolean) => void;
   setTrackDoubleClickBehavior: (value: TrackDoubleClickBehavior) => void;
   setDefaultPlaybackContext: (value: DefaultPlaybackContext) => void;
@@ -214,6 +216,7 @@ export const usePlayerStore = create<PlayerStore>()(
       accentVariant: "default",
       audioOutputDeviceId: "default",
       pauseOnDeviceChange: true,
+      evenLoudness: false,
       autoplaySimilar: true,
       trackDoubleClickBehavior: "play",
       defaultPlaybackContext: "resume",
@@ -264,6 +267,7 @@ export const usePlayerStore = create<PlayerStore>()(
         set({ audioOutputDeviceId: audioOutputDeviceId || "default" }),
       setPauseOnDeviceChange: (pauseOnDeviceChange: boolean) =>
         set({ pauseOnDeviceChange }),
+      setEvenLoudness: (evenLoudness: boolean) => set({ evenLoudness }),
       setAutoplaySimilar: (autoplaySimilar: boolean) =>
         set({ autoplaySimilar }),
       setTrackDoubleClickBehavior: (
@@ -676,6 +680,7 @@ export const usePlayerStore = create<PlayerStore>()(
         accentVariant: state.accentVariant,
         audioOutputDeviceId: state.audioOutputDeviceId,
         pauseOnDeviceChange: state.pauseOnDeviceChange,
+        evenLoudness: state.evenLoudness,
         autoplaySimilar: state.autoplaySimilar,
         trackDoubleClickBehavior: state.trackDoubleClickBehavior,
         defaultPlaybackContext: state.defaultPlaybackContext,

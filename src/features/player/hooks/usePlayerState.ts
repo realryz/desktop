@@ -22,6 +22,7 @@ const EMPTY_STATE: PlayerState = {
   accentVariant: "default",
   audioOutputDeviceId: "default",
   pauseOnDeviceChange: true,
+  evenLoudness: false,
   autoplaySimilar: true,
   trackDoubleClickBehavior: "play",
   defaultPlaybackContext: "resume",

@@ -273,6 +273,14 @@ describe("audio effects graph idle cost", () => {
     });
   });
 
+  it("applies the loudness gain and goes back to neutral without it", async () => {
+    await start({ loudnessGain: 0.5 });
+    const { gain } = (window as any).__liner_pitch_graph.masterOutputGain;
+    expect(gain.value).toBe(0.5);
+    controller.update({});
+    expect(gain.value).toBe(1);
+  });
+
   it("neutral paused suspends the context after the fade", async () => {
     await start();
     pause();

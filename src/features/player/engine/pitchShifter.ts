@@ -242,6 +242,7 @@ export interface AudioEffectsParams {
   reverbLevel?: number;
   isEqEnabled?: boolean;
   eqGains?: number[];
+  loudnessGain?: number;
 }
 
 function cancelTeardown(graph: AudioEffectsGraph, branch: BranchName): void {
@@ -737,6 +738,7 @@ export class PitchShifterController {
     let reverbLevel = 0.35;
     let isEqEnabled = false;
     let eqGains = FLAT_EQ;
+    let loudnessGain = 1;
 
     if (typeof arg1 === "object" && arg1 !== null) {
       semitones = arg1.pitchSemitones ?? 0;
@@ -745,6 +747,7 @@ export class PitchShifterController {
       reverbLevel = arg1.reverbLevel ?? 0.35;
       isEqEnabled = arg1.isEqEnabled ?? false;
       eqGains = arg1.eqGains ?? FLAT_EQ;
+      loudnessGain = arg1.loudnessGain ?? 1;
     } else {
       semitones = typeof arg1 === "number" ? arg1 : 0;
       isPitchLinked = arg2 ?? true;
@@ -765,6 +768,7 @@ export class PitchShifterController {
 
     const eqActive = isEqActive(isEqEnabled, eqGains);
     setEqStage(this.graph, eqActive, eqActive ? eqGains : FLAT_EQ, now);
+    this.graph.masterOutputGain.gain.setTargetAtTime(loudnessGain, now, 0.1);
   }
 }
 

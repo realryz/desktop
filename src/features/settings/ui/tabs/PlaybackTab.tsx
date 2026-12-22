@@ -43,6 +43,8 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
   const setPauseOnDeviceChange = usePlayerStore(
     (state) => state.setPauseOnDeviceChange,
   );
+  const evenLoudness = usePlayerStore((state) => state.evenLoudness);
+  const setEvenLoudness = usePlayerStore((state) => state.setEvenLoudness);
   const canSelectOutput = mounted && supportsAudioOutputSelection();
 
   useEffect(() => {
@@ -197,6 +199,17 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
             checked={pauseOnDeviceChange}
             onChange={setPauseOnDeviceChange}
           />
+        }
+      />
+
+      <SettingRow
+        title={t("settings.audio.even_loudness.title")}
+        description={t("settings.audio.even_loudness.description")}
+        titleKey="settings.audio.even_loudness.title"
+        descKey="settings.audio.even_loudness.description"
+        searchQuery={searchQuery}
+        control={
+          <ToggleSwitch checked={evenLoudness} onChange={setEvenLoudness} />
         }
       />
     </SettingSection>
