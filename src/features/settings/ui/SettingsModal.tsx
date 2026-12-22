@@ -180,6 +180,11 @@ const SETTING_ITEMS: { tabId: TabId; titleKey: string; descKey?: string }[] = [
     titleKey: "settings.overlay.always_on_top.title",
     descKey: "settings.overlay.always_on_top.description",
   },
+  {
+    tabId: "Overlay",
+    titleKey: "settings.overlay.click_through.title",
+    descKey: "settings.overlay.click_through.description",
+  },
 
   // Discord
   {

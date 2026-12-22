@@ -694,6 +694,10 @@
         "title": "Immer im Vordergrund",
         "description": "Hält das Overlay über anderen Fenstern."
       },
+      "click_through": {
+        "title": "Klicks durchlassen",
+        "description": "Klicks gehen an das Spiel oder Fenster hinter dem Overlay. Du steuerst es dann mit Tastenkombinationen."
+      },
       "mascot": {
         "title": "Claude my beloved",
         "description": "Ein kleiner Claude vibet unter dem Overlay zu deinem Songtext und dreht sich bei jeder neuen Zeile. Hat die halbe App geschrieben und tanzt jetzt zur anderen Hälfte."

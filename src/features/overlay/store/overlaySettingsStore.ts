@@ -9,6 +9,7 @@ interface OverlaySettingsState extends OverlaySettings {
   setShortcut: (shortcut: string) => void;
   setAutoShowOnMinimize: (autoShowOnMinimize: boolean) => void;
   setAlwaysOnTop: (alwaysOnTop: boolean) => void;
+  setClickThrough: (clickThrough: boolean) => void;
   /** the pixel mascot easter egg on the overlay's lyrics tray (off until switched on) */
   mascot: boolean;
   /** its switch shows in the overlay settings once found (five clicks on the overlay tab) */
@@ -30,6 +31,7 @@ const DEFAULT_SETTINGS: OverlaySettings = {
   shortcut: "Alt+Shift+O",
   autoShowOnMinimize: true,
   alwaysOnTop: true,
+  clickThrough: false,
   autoShowOnBlur: false,
   rememberPosition: false,
 };
@@ -68,6 +70,10 @@ export const useOverlaySettingsStore = create<OverlaySettingsState>()(
       setAlwaysOnTop: (alwaysOnTop) => {
         set({ alwaysOnTop });
         notifyElectron({ alwaysOnTop });
+      },
+      setClickThrough: (clickThrough) => {
+        set({ clickThrough });
+        notifyElectron({ clickThrough });
       },
       // the overlay page gets it with the player state (useOverlaySync), not through electron
       setAutoShowOnBlur: (autoShowOnBlur) => {

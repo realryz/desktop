@@ -873,6 +873,10 @@
         "title": "Always on top",
         "description": "Keep the overlay floating above other windows."
       },
+      "click_through": {
+        "title": "Click-through",
+        "description": "Clicks go to the game or window behind the overlay. Control it with shortcuts instead."
+      },
       "mascot": {
         "title": "Claude my beloved",
         "description": "A tiny Claude vibes to your lyrics under the overlay and spins on every new line. Wrote half this app, now dances to the other half."

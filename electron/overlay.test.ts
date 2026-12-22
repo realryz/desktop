@@ -71,6 +71,7 @@ const electron = vi.hoisted(() => {
       this.opacity = value;
     });
     setAlwaysOnTop() {}
+    setIgnoreMouseEvents = vi.fn();
     moveTop = vi.fn(() => {
       this.visible = true;
     });
@@ -290,6 +291,17 @@ describe("OverlayManager", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     expect(overlay.moveTop).not.toHaveBeenCalled();
     expect(overlay.isVisible()).toBe(false);
+  });
+
+  it("lets clicks through only while click-through is on", async () => {
+    const { overlays } = setup();
+    const update = electron.ipcOn.get("overlay:update-settings");
+    update?.({}, { clickThrough: true });
+    await warm();
+    const [overlay] = overlays();
+    expect(overlay.setIgnoreMouseEvents).toHaveBeenLastCalledWith(true);
+    update?.({}, { clickThrough: false });
+    expect(overlay.setIgnoreMouseEvents).toHaveBeenLastCalledWith(false);
   });
 
   it("revealing always really shows the window, even if windows already reports it visible", async () => {

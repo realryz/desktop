@@ -6,6 +6,7 @@ export interface OverlaySettings {
   shortcut: string;
   autoShowOnMinimize: boolean;
   alwaysOnTop: boolean;
+  clickThrough: boolean;
   /** also bring the overlay up whenever the main window loses focus */
   autoShowOnBlur: boolean;
   /** show the overlay where it was last dragged instead of at the chosen corner */

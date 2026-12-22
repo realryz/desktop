@@ -84,6 +84,7 @@ export function useOverlaySync() {
       shortcut: s.shortcut,
       autoShowOnMinimize: s.autoShowOnMinimize,
       alwaysOnTop: s.alwaysOnTop,
+      clickThrough: s.clickThrough,
       autoShowOnBlur: s.autoShowOnBlur,
       rememberPosition: s.rememberPosition,
     });

@@ -62,6 +62,7 @@ export interface OverlaySettings {
   volumeHoldRepeats?: boolean;
   autoShowOnMinimize: boolean;
   alwaysOnTop: boolean;
+  clickThrough?: boolean;
   autoShowOnBlur?: boolean;
   rememberPosition?: boolean;
   customPosition?: { x: number; y: number } | null;
@@ -208,6 +209,7 @@ export class OverlayManager {
   private rememberPosition = false;
   private customPosition: { x: number; y: number } | null = null;
   private alwaysOnTop = true;
+  private clickThrough = false;
   private wasAutoOpened = false;
   private isAuthenticated = false;
   // set once the app is quitting: nothing may create a window or grab a shortcut again
@@ -398,6 +400,9 @@ export class OverlayManager {
         if (typeof data.alwaysOnTop === "boolean") {
           this.alwaysOnTop = data.alwaysOnTop;
         }
+        if (typeof data.clickThrough === "boolean") {
+          this.clickThrough = data.clickThrough;
+        }
         if (typeof data.autoShowOnBlur === "boolean") {
           this.autoShowOnBlur = data.autoShowOnBlur;
         }
@@ -432,6 +437,7 @@ export class OverlayManager {
         volumeHoldRepeats: this.volumeHoldRepeats,
         autoShowOnMinimize: this.autoShowOnMinimize,
         alwaysOnTop: this.alwaysOnTop,
+        clickThrough: this.clickThrough,
         autoShowOnBlur: this.autoShowOnBlur,
         rememberPosition: this.rememberPosition,
         customPosition: this.customPosition,
@@ -1269,6 +1275,12 @@ export class OverlayManager {
     this.scheduleIdleDestroy();
   }
 
+  private applyClickThrough() {
+    if (!this.overlayWindow || this.overlayWindow.isDestroyed()) return;
+    if (this.clickThrough) this.stopPointerDrag();
+    this.overlayWindow.setIgnoreMouseEvents(this.clickThrough);
+  }
+
   private applyAlwaysOnTop() {
     if (!this.overlayWindow || this.overlayWindow.isDestroyed()) return;
 
@@ -1358,6 +1370,7 @@ export class OverlayManager {
     });
 
     const win = this.overlayWindow;
+    this.applyClickThrough();
     confineToApp(win.webContents);
     this.resetContentReady();
     win.webContents.on("render-process-gone", (_event, details) =>
@@ -1589,6 +1602,11 @@ export class OverlayManager {
         if (typeof settings.alwaysOnTop === "boolean") {
           this.alwaysOnTop = settings.alwaysOnTop;
           this.applyAlwaysOnTop();
+        }
+
+        if (typeof settings.clickThrough === "boolean") {
+          this.clickThrough = settings.clickThrough;
+          this.applyClickThrough();
         }
 
         if (this.compositor) {

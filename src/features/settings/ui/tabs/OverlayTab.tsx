@@ -92,6 +92,8 @@ export function OverlayTab({ searchQuery }: { searchQuery?: string }) {
   );
   const alwaysOnTop = useOverlaySettingsStore((s) => s.alwaysOnTop);
   const setAlwaysOnTop = useOverlaySettingsStore((s) => s.setAlwaysOnTop);
+  const clickThrough = useOverlaySettingsStore((s) => s.clickThrough);
+  const setClickThrough = useOverlaySettingsStore((s) => s.setClickThrough);
 
   const [isRecording, setIsRecording] = useState(false);
   const [heldModifiers, setHeldModifiers] = useState<string[]>([]);
@@ -392,6 +394,21 @@ export function OverlayTab({ searchQuery }: { searchQuery?: string }) {
               <ToggleSwitch
                 checked={alwaysOnTop}
                 onChange={setAlwaysOnTop}
+                disabled={!enabled}
+              />
+            }
+          />
+
+          <SettingRow
+            title={t("settings.overlay.click_through.title")}
+            description={t("settings.overlay.click_through.description")}
+            titleKey="settings.overlay.click_through.title"
+            descKey="settings.overlay.click_through.description"
+            searchQuery={searchQuery}
+            control={
+              <ToggleSwitch
+                checked={clickThrough}
+                onChange={setClickThrough}
                 disabled={!enabled}
               />
             }
