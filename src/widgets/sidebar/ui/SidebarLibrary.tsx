@@ -27,6 +27,7 @@ interface SidebarLibraryItem {
   cover: ReactNode;
   menu?: DropdownMenuItem[];
   pinned?: boolean;
+  round?: boolean;
   addedAt?: string;
 }
 
@@ -178,7 +179,10 @@ function SidebarLibraryList({ items }: { items: SidebarLibraryItem[] }) {
                     });
                   }}
                   style={item.pinned ? PINNED_CUTOUT : undefined}
-                  className="group relative h-[40px] w-[40px] shrink-0 overflow-hidden rounded-control bg-border-alpha-14 flex items-center justify-center active:scale-[0.96] transition-transform duration-100"
+                  className={cn(
+                    "group relative h-[40px] w-[40px] shrink-0 overflow-hidden bg-border-alpha-14 flex items-center justify-center active:scale-[0.96] transition-transform duration-100",
+                    item.round ? "rounded-full" : "rounded-control",
+                  )}
                 >
                   {item.cover}
                 </Link>
@@ -230,14 +234,14 @@ function useSidebarMenus() {
     pinnedIds,
     cached: hide(() => setShowCached(false)),
     local: hide(() => setShowLocal(false)),
-    playlist: (playlistId: string): DropdownMenuItem[] => {
-      const pinned = pinnedIds.includes(playlistId);
+    pin: (id: string): DropdownMenuItem[] => {
+      const pinned = pinnedIds.includes(id);
       return [
         {
           id: "pin",
           label: t(pinned ? "library.sidebar.unpin" : "library.sidebar.pin"),
           icon: pinned ? <PinLine size={15} /> : <PinFill size={15} />,
-          onClick: () => togglePin(playlistId),
+          onClick: () => togglePin(id),
         },
       ];
     },
@@ -256,13 +260,15 @@ function OnlineSidebarLibrary() {
   const menus = useSidebarMenus();
   const { data } = usePlaylistsList();
   const { data: savedPlaylists } = useExternalItems("playlist");
+  const { data: savedAlbums } = useExternalItems("album");
+  const { data: savedArtists } = useExternalItems("artist");
   const ownIds = new Set(
     (data?.playlists ?? []).map((playlist) => playlist.id),
   );
   const playlistItems: SidebarLibraryItem[] = [
     ...(data?.playlists ?? []).map((playlist) => ({
       key: `playlist:${playlist.id}`,
-      menu: menus.playlist(playlist.id),
+      menu: menus.pin(playlist.id),
       pinned: menus.pinnedIds.includes(playlist.id),
       title: playlist.title,
       href: `/library/playlist?id=${encodeURIComponent(playlist.id)}`,
@@ -284,7 +290,7 @@ function OnlineSidebarLibrary() {
       .filter((playlist) => !ownIds.has(playlist.id))
       .map((playlist) => ({
         key: `playlist:${playlist.id}`,
-        menu: menus.playlist(playlist.id),
+        menu: menus.pin(playlist.id),
         pinned: menus.pinnedIds.includes(playlist.id),
         title: playlist.title,
         href: playlist.href,
@@ -297,10 +303,27 @@ function OnlineSidebarLibrary() {
         ),
       })),
   ];
-  const playlists = pinnedFirst(
-    byRecent(playlistItems),
+  const pinnedItems: SidebarLibraryItem[] = [...savedAlbums, ...savedArtists]
+    .filter((item) => menus.pinnedIds.includes(item.id))
+    .map((item) => ({
+      key: `${item.kind}:${item.id}`,
+      menu: menus.pin(item.id),
+      pinned: true,
+      round: item.kind === "artist",
+      title: item.title,
+      href: item.href,
+      addedAt: item.addedAt,
+      cover: (
+        <PlaylistCover
+          urls={item.imageUrl ? [item.imageUrl] : []}
+          title={item.title}
+        />
+      ),
+    }));
+  const libraryItems = pinnedFirst(
+    byRecent([...playlistItems, ...pinnedItems]),
     menus.pinnedIds,
-    (item) => item.key.slice("playlist:".length),
+    (item) => item.key.slice(item.key.indexOf(":") + 1),
   ).filter((item) => !pinnedOnly || item.pinned);
 
   const items: SidebarLibraryItem[] = [
@@ -332,7 +355,7 @@ function OnlineSidebarLibrary() {
           },
         ]
       : []),
-    ...playlists,
+    ...libraryItems,
   ];
 
   return <SidebarLibraryList items={items} />;

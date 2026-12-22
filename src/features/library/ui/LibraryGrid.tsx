@@ -135,7 +135,7 @@ function useItemMenuItems(item: LibraryItemViewModel): DropdownMenuItem[] {
           ]
         : [];
     const pin: DropdownMenuItem[] =
-      item.kind === "playlist" && item.isOwned
+      item.kind !== "playlist" || item.isOwned
         ? [
             {
               id: "pin",
@@ -193,7 +193,7 @@ function ItemBadge({ item }: { item: LibraryItemViewModel }) {
     state.pinnedPlaylistIds.includes(item.id),
   );
   if (item.source) return <SourceBadge source={item.source} />;
-  if (pinned && item.kind === "playlist") {
+  if (pinned) {
     return <PinFill size={12} className="shrink-0 text-text-tertiary" />;
   }
   return null;
