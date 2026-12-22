@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { playerEngine } from "@/features/player/engine/playerEngine";
 import { usePlayerStore } from "@/features/player/store/playerStore";
-import {
-  stepVolumeGain,
-  toVolumeGain,
-  toVolumeLevel,
-} from "@/features/player/engine/volume";
+import { stepVolumeGain } from "@/features/player/engine/volume";
 import { useIsTrackLiked, useToggleTrackLike } from "@/features/library/hooks";
 import { useCoverSrc } from "@/features/covers";
 import { getAuthSession } from "@/shared/api";
@@ -24,7 +20,6 @@ import { toOverlayLyrics } from "../lib/overlayLyrics";
 
 const PLAYING_RESYNC_DRIFT_MS = 1_500;
 const PAUSED_RESYNC_DRIFT_MS = 250;
-const DEFAULT_UNMUTE_LEVEL = 0.7;
 
 interface SentPosition {
   positionMs: number;
@@ -64,7 +59,6 @@ export function useOverlaySync() {
     (s) => s.openMainOnDoubleClick,
   );
   const sentPositionRef = useRef<SentPosition | null>(null);
-  const lastUnmutedLevelRef = useRef(DEFAULT_UNMUTE_LEVEL);
   const [seekTick, setSeekTick] = useState(0);
 
   // Sync auth status to Electron overlay manager
@@ -144,20 +138,9 @@ export function useOverlaySync() {
             );
             break;
           }
-          case "toggleMute": {
-            const level = toVolumeLevel(usePlayerStore.getState().volume);
-            if (level > 0) {
-              lastUnmutedLevelRef.current = level;
-              playerEngine.setVolume(0);
-            } else {
-              playerEngine.setVolume(
-                toVolumeGain(
-                  lastUnmutedLevelRef.current || DEFAULT_UNMUTE_LEVEL,
-                ),
-              );
-            }
+          case "toggleMute":
+            playerEngine.toggleMute();
             break;
-          }
           case "like":
             if (currentTrack) {
               const fromGlobal = Boolean(action.payload?.fromGlobalShortcut);

@@ -17,7 +17,6 @@ import {
 } from "../utils/shortcutGuards";
 
 const SEEK_STEP_MS = 5_000;
-const DEFAULT_UNMUTE_LEVEL = 0.7;
 
 const REPEATABLE_CODES = new Set([
   "ArrowUp",
@@ -43,8 +42,6 @@ export interface GlobalShortcutsOptions {
 export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
   const optionsRef = useRef(options);
   optionsRef.current = options;
-
-  const lastUnmutedLevelRef = useRef(DEFAULT_UNMUTE_LEVEL);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -139,15 +136,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
 
       if (matchesShortcut(event, mainApp.toggleMute)) {
         event.preventDefault();
-        const level = toVolumeLevel(usePlayerStore.getState().volume);
-        if (level > 0) {
-          lastUnmutedLevelRef.current = level;
-          playerEngine.setVolume(0);
-        } else {
-          playerEngine.setVolume(
-            toVolumeGain(lastUnmutedLevelRef.current || DEFAULT_UNMUTE_LEVEL),
-          );
-        }
+        playerEngine.toggleMute();
         return;
       }
 
@@ -185,7 +174,6 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
         const level = toVolumeLevel(usePlayerStore.getState().volume);
         const nextLevel = stepVolumeLevel(level, volumeDirection, volumeStep);
         playerEngine.setVolume(toVolumeGain(nextLevel));
-        if (nextLevel > 0) lastUnmutedLevelRef.current = nextLevel;
         return;
       }
     };

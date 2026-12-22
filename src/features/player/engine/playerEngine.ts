@@ -27,6 +27,7 @@ import {
   type PlaylistSource,
 } from "./playlistShuffle";
 import { pitchShifter } from "./pitchShifter";
+import { toVolumeGain } from "./volume";
 import { EQ_MAX_CUSTOM_PRESETS, EQ_PRESET_NAME_MAX } from "./equalizer";
 import {
   api,
@@ -383,6 +384,8 @@ export function withoutUnavailable(
   };
 }
 
+const DEFAULT_UNMUTE_LEVEL = 0.7;
+
 class PlayerEngine {
   private sessionId = 0;
   private waveOptions: Pick<WaveOptions, "style" | "discovery"> = {};
@@ -398,6 +401,7 @@ class PlayerEngine {
   private radioFetchInFlight: Promise<void> | null = null;
   private consecutiveAutoSkips = 0;
   private lastPreloadKey: string | null = null;
+  private lastAudibleVolume = toVolumeGain(DEFAULT_UNMUTE_LEVEL);
   private inFlightLyricsPrefetches = new Map<string, Promise<void>>();
 
   constructor() {
@@ -977,7 +981,19 @@ class PlayerEngine {
   }
 
   public setVolume(volume: number): void {
-    usePlayerStore.getState().setVolume(Math.min(1, Math.max(0, volume)));
+    const next = Math.min(1, Math.max(0, volume));
+    if (next > 0) this.lastAudibleVolume = next;
+    usePlayerStore.getState().setVolume(next);
+  }
+
+  public toggleMute(): void {
+    const { volume } = usePlayerStore.getState();
+    if (volume > 0) {
+      this.lastAudibleVolume = volume;
+      this.setVolume(0);
+    } else {
+      this.setVolume(this.lastAudibleVolume);
+    }
   }
 
   public setVolumeSmooth(volume: number): void {

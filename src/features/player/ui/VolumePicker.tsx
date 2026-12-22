@@ -53,7 +53,6 @@ export const VolumePicker = memo(function VolumePicker({
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [dragLevel, setDragLevel] = useState<number | null>(null);
-  const lastNonZeroVolumeRef = useRef<number>(0.7);
 
   useEffect(() => {
     onDraggingChange?.(isDragging);
@@ -70,9 +69,6 @@ export const VolumePicker = memo(function VolumePicker({
       const clamped = Math.min(1, Math.max(0, level));
       const gain = toVolumeGain(clamped);
       playerEngine.setVolume(gain);
-      if (clamped > 0) {
-        lastNonZeroVolumeRef.current = clamped;
-      }
       onVolumeChange?.(clamped);
     },
     [onVolumeChange],
@@ -160,13 +156,9 @@ export const VolumePicker = memo(function VolumePicker({
   );
 
   const handleToggleMute = useCallback(() => {
-    if (volumeLevel > 0) {
-      lastNonZeroVolumeRef.current = volumeLevel;
-      updateVolume(0);
-    } else {
-      updateVolume(lastNonZeroVolumeRef.current || 0.7);
-    }
-  }, [volumeLevel, updateVolume]);
+    playerEngine.toggleMute();
+    onVolumeChange?.(toVolumeLevel(playerEngine.getSnapshot().volume));
+  }, [onVolumeChange]);
 
   const containerHeights = {
     sm: "h-[24px]",

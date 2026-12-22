@@ -163,7 +163,6 @@ function PlayerPopup({
 
 const VOLUME_WHEEL_STEP = 0.04;
 const VOLUME_KEY_STEP = 0.05;
-const DEFAULT_VOLUME_RESTORE = 0.7;
 
 const clampVolumeLevel = (level: number) => Math.min(1, Math.max(0, level));
 
@@ -184,9 +183,6 @@ function HorizontalVolumeControl({
 }) {
   const { t } = useTranslation();
   const trackRef = useRef<HTMLDivElement>(null);
-  const restoreLevelRef = useRef(
-    volumeLevel > 0 ? volumeLevel : DEFAULT_VOLUME_RESTORE,
-  );
   const [dragLevel, setDragLevel] = useState<number | null>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -196,7 +192,6 @@ function HorizontalVolumeControl({
 
   const applyLevel = useCallback((next: number) => {
     const clamped = clampVolumeLevel(next);
-    if (clamped > 0) restoreLevelRef.current = clamped;
     playerEngine.setVolume(toVolumeGain(clamped));
     return clamped;
   }, []);
@@ -257,12 +252,7 @@ function HorizontalVolumeControl({
   const toggleMute = (event: React.MouseEvent) => {
     event.stopPropagation();
     onInteract();
-    if (effectiveLevel > 0) {
-      restoreLevelRef.current = effectiveLevel;
-      applyLevel(0);
-    } else {
-      applyLevel(restoreLevelRef.current || DEFAULT_VOLUME_RESTORE);
-    }
+    playerEngine.toggleMute();
   };
 
   return (

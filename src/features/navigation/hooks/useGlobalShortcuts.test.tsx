@@ -30,6 +30,7 @@ vi.mock("@/features/player", () => ({
     setVolume: vi.fn((v: number) => {
       playerState.volume = v;
     }),
+    toggleMute: vi.fn(),
   },
   usePlayerStore: { getState: () => playerState },
   toVolumeGain: (level: number) => level,
@@ -185,15 +186,11 @@ describe("useGlobalShortcuts", () => {
     expect(openRightPanel).not.toHaveBeenCalled();
   });
 
-  it("M mutes and restores the previous volume level on toggle", () => {
-    playerState.volume = 0.65;
+  it("M toggles mute", () => {
     mounted = mount(baseOptions());
 
     press("KeyM");
-    expect(playerEngine.setVolume).toHaveBeenLastCalledWith(0);
-
-    press("KeyM");
-    expect(playerEngine.setVolume).toHaveBeenLastCalledWith(0.65);
+    expect(playerEngine.toggleMute).toHaveBeenCalledTimes(1);
   });
 
   it("/ opens Search and prevents the character from being typed elsewhere", () => {
