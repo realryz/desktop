@@ -1168,7 +1168,7 @@ class PlayerEngine {
     if (store.shuffle) {
       this.originalUpcomingQueue.push(track);
     }
-    this.preloadNextTrack(store);
+    this.preloadNextTrack(usePlayerStore.getState());
   }
 
   public playNext(track: Track): void {
@@ -1202,7 +1202,7 @@ class PlayerEngine {
     if (store.shuffle) {
       this.originalUpcomingQueue.unshift(track);
     }
-    this.preloadNextTrack(store);
+    this.preloadNextTrack(usePlayerStore.getState());
   }
 
   public async stopAndClear(): Promise<void> {
@@ -1352,7 +1352,7 @@ class PlayerEngine {
     if (newCurrentIndex !== store.currentIndex) {
       store.setCurrentTrack(store.currentTrack, newCurrentIndex);
     }
-    this.preloadNextTrack(store);
+    this.preloadNextTrack(usePlayerStore.getState());
   }
 
   // the playing track is not removable from here: skip it instead
@@ -1649,7 +1649,7 @@ class PlayerEngine {
       `appending ${additions.length} tracks from ${radioSourceLabel(source)} (history=${historyIds.length}): [${sample}]`,
     );
     state.setQueue([...state.queue, ...additions]);
-    this.preloadNextTrack(state);
+    this.preloadNextTrack(usePlayerStore.getState());
   }
 
   private async syncDiscordPresence(
