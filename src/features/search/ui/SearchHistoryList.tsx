@@ -92,6 +92,7 @@ export const SearchHistoryList = memo(function SearchHistoryList({
               artistList={data?.artistList}
               artists={item.subtitle || ""}
               coverUrl={item.coverUrl || ""}
+              album={data?.album}
               explicit={item.explicit}
               imageShape={isCircle ? "circle" : "square"}
               icon={

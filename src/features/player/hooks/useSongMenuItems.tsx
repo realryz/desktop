@@ -10,11 +10,12 @@ import {
   LuEraser,
   LuEyeOff,
   LuUserX,
+  LuDiscAlbum,
 } from "react-icons/lu";
 import { ShareForwardLine } from "@mingcute/react";
 import type { DropdownMenuItem } from "@/shared/ui/DropdownMenu";
 import type { HiddenKind } from "@/shared/api";
-import type { TrackArtist } from "@/shared/types";
+import type { Track, TrackArtist } from "@/shared/types";
 import { playerEngine } from "../engine/playerEngine";
 import {
   usePlaylistsList,
@@ -24,7 +25,12 @@ import {
 } from "@/features/library";
 import { useTranslation } from "@/languages";
 import { showToast } from "@/shared/ui";
+import { useStableNavigate } from "@/shared/hooks/useStableNavigate";
 import { openShare } from "@/features/share/store/shareStore";
+import {
+  collectionPath,
+  collectionPreviewState,
+} from "@/features/collection/lib/collectionPreview";
 import { isLocalTrackId } from "@/shared/media/local";
 import { useIsTrackCached } from "@/features/library/cached/hooks/useIsTrackCached";
 import { removeTrackFromCache } from "@/shared/utils/cacheManager";
@@ -35,11 +41,14 @@ import {
   useHiddenStore,
 } from "../store/hiddenStore";
 
+const IMPORTED_ALBUM_PREFIX = "sc_rel_";
+
 const CLOUD_ONLY_ITEMS = new Set([
   "start-radio",
   "like-track",
   "unlike-track",
   "add-to-playlist",
+  "go-to-album",
   "remove-from-playlist",
   "share",
   "hide-song",
@@ -53,6 +62,7 @@ export interface SongMenuContext {
   artistId?: string;
   artistList?: TrackArtist[];
   coverUrl: string;
+  album?: Track["album"];
   duration?: string;
   durationMs?: number;
   searchType?: "track" | "album" | "artist" | "playlist";
@@ -74,6 +84,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
     artistId,
     artistList,
     coverUrl,
+    album,
     duration,
     durationMs,
     searchType,
@@ -88,6 +99,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
   const { data: playlistsData } = usePlaylistsList();
 
   const toggleLike = useToggleTrackLike();
+  const navigate = useStableNavigate();
 
   const liked = useIsTrackLiked(id);
 
@@ -223,6 +235,22 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
     });
   }, [id, searchType, title, artists, coverUrl]);
 
+  const albumItem = useCallback((): DropdownMenuItem[] => {
+    if (!album?.id || album.id.startsWith(IMPORTED_ALBUM_PREFIX)) return [];
+    return [
+      {
+        id: "go-to-album",
+        label: t("common.go_to_album"),
+        icon: <LuDiscAlbum size={15} />,
+        onClick: () =>
+          navigate(
+            collectionPath("album", album.id),
+            collectionPreviewState({ coverUrl, title: album.title }),
+          ),
+      },
+    ];
+  }, [album, coverUrl, navigate, t]);
+
   const buildMenu = useCallback((): DropdownMenuItem[] => {
     const isTrack = searchType === "track" || !searchType;
 
@@ -317,6 +345,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
               });
             },
           },
+          ...albumItem(),
           {
             id: "share",
             label: t("common.share"),
@@ -434,6 +463,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
             });
           },
         },
+        ...albumItem(),
         {
           id: "share",
           label: t("common.share"),
@@ -497,6 +527,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
     liked,
     handleLike,
     handleShare,
+    albumItem,
     hideItems,
     playlistsData,
     t,

@@ -128,6 +128,7 @@ const TrackItem = memo(function TrackItem({
         artistId={track.artistId}
         artistList={track.artistList}
         coverUrl={track.coverUrl || playlistCoverUrl}
+        album={track.album}
         playlistId={editable ? playlistId : undefined}
         playlistItemId={editable ? track.playlistItemId : undefined}
         playlistTitle={playlistTitle}

@@ -145,6 +145,7 @@ export const SearchResultsList = memo(function SearchResultsList({
                   artistList={it.artistList}
                   artists={subtitle}
                   coverUrl={it.coverUrl || it.imageUrl || ""}
+                  album={it.album}
                   explicit={it.explicit}
                   imageShape={isArtist ? "circle" : "square"}
                   duration={durationStr}

@@ -402,6 +402,7 @@ function MiniPlayer({
     artistId: currentTrack?.artistId,
     artistList: currentTrack?.artistList,
     coverUrl: currentTrack?.coverUrl ?? "",
+    album: currentTrack?.album,
     durationMs: currentTrack?.durationMs,
   });
   const [statsOpen, setStatsOpen] = useState(false);

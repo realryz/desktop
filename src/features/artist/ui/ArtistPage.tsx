@@ -313,6 +313,7 @@ function ArtistContent() {
         artistId={track.artistId}
         artistList={track.artistList}
         coverUrl={track.coverUrl || data.coverUrl}
+        album={track.album}
         duration={formatDuration(track.durationMs)}
         durationMs={track.durationMs}
         subtitle={trackSubtitle(track)}

@@ -177,6 +177,7 @@
     "like": "Like",
     "unlike": "Unlike",
     "add_to_playlist": "Add to playlist",
+    "go_to_album": "Go to album",
     "remove_from_playlist": "Remove from playlist",
     "no_items": "No items yet",
     "your_library_here": "Your library will appear here when items are added.",

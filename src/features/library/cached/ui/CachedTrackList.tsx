@@ -44,6 +44,7 @@ const CachedTrackRow = memo(function CachedTrackRow({
         artistId={track.artistId}
         artistList={track.artistList}
         coverUrl={track.coverUrl}
+        album={track.album}
         duration={formatTrackDuration(track.durationMs)}
         durationMs={track.durationMs}
         highlight={highlight}

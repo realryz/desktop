@@ -6,7 +6,7 @@ import { usePlayerStore } from "../store/playerStore";
 import { useToast } from "@/shared/ui";
 import { useTranslation } from "@/languages";
 
-import type { TrackArtist } from "@/shared/types";
+import type { Track, TrackArtist } from "@/shared/types";
 import { isLocalTrackId } from "@/shared/media/local";
 import { cn } from "@/shared/lib";
 
@@ -17,6 +17,7 @@ export interface SongCardWithMenuProps {
   artistId?: string;
   artistList?: TrackArtist[];
   coverUrl: string;
+  album?: Track["album"];
   className?: string;
   onPlay?: () => void;
   duration?: string;
@@ -62,6 +63,7 @@ function SongCardWithMenu({
   artistId,
   artistList,
   coverUrl,
+  album,
   className,
   onPlay,
   duration,
@@ -111,6 +113,7 @@ function SongCardWithMenu({
     artistId,
     artistList,
     coverUrl,
+    album,
     duration,
     durationMs: resolvedDurationMs,
     searchType,

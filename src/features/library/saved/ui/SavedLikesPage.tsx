@@ -71,6 +71,7 @@ const SavedTrackRow = memo(function SavedTrackRow({
         artistId={track.artistId}
         artistList={track.artistList}
         coverUrl={track.coverUrl}
+        album={track.album}
         duration={formatTrackDuration(track.durationMs)}
         durationMs={track.durationMs}
         highlight={highlight}

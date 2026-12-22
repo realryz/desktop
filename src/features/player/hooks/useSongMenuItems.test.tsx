@@ -3,6 +3,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createRoot, Root } from "react-dom/client";
 import { act } from "react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { useSongMenuItems, SongMenuContext } from "./useSongMenuItems";
 import { playerEngine } from "../engine/playerEngine";
 import { useHiddenStore } from "../store/hiddenStore";
@@ -51,6 +52,7 @@ vi.mock("@/shared/ui", () => ({
 describe("useSongMenuItems", () => {
   let container: HTMLDivElement;
   let root: Root;
+  let location: ReturnType<typeof useLocation>;
 
   beforeEach(() => {
     container = document.createElement("div");
@@ -76,10 +78,15 @@ describe("useSongMenuItems", () => {
     let result: DropdownMenuItem[] = [];
     function TestComponent() {
       result = useSongMenuItems(ctx);
+      location = useLocation();
       return null;
     }
     act(() => {
-      root.render(<TestComponent />);
+      root.render(
+        <MemoryRouter>
+          <TestComponent />
+        </MemoryRouter>,
+      );
     });
     return () => result;
   }
@@ -115,6 +122,40 @@ describe("useSongMenuItems", () => {
       },
     });
   });
+
+  it("opens the album of a track that has one", () => {
+    const getResult = renderHookHelper({
+      id: "track-123",
+      title: "Tarde o temprano",
+      artists: "Nsqk",
+      coverUrl: "https://covers.tryliner.fun/test.jpg",
+      album: { id: "MPREb_1", title: "ATP" },
+    });
+
+    const albumItem = getResult().find((item) => item.id === "go-to-album");
+    act(() => {
+      albumItem?.onClick?.();
+    });
+
+    expect(location.pathname + location.search).toBe(
+      "/collection?type=album&id=MPREb_1",
+    );
+  });
+
+  it.each([undefined, { id: "sc_rel_1", title: "ATP" }])(
+    "has no album item for a track without an album page",
+    (album) => {
+      const getResult = renderHookHelper({
+        id: "track-123",
+        title: "Tarde o temprano",
+        artists: "Nsqk",
+        coverUrl: "https://covers.tryliner.fun/test.jpg",
+        album,
+      });
+
+      expect(getResult().map((item) => item.id)).not.toContain("go-to-album");
+    },
+  );
 
   it("includes share item when inside a playlist with remove-from-playlist option", () => {
     const getResult = renderHookHelper({

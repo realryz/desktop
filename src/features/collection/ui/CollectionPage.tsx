@@ -564,6 +564,7 @@ function CollectionContent() {
                           artistId={track.artistId}
                           artistList={track.artistList}
                           coverUrl={track.coverUrl || data.coverUrl}
+                          album={isAlbum ? undefined : track.album}
                           highlight={search.activeQuery || undefined}
                           trackNumber={
                             isAlbum
