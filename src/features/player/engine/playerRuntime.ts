@@ -62,6 +62,7 @@ export interface PlayerNerdStats {
   isPitchLinked: boolean;
   isEqEnabled: boolean;
   isReverbEnabled: boolean;
+  loudnessGainDb: number | null;
   audioOutputDeviceId: string;
   audioContextState: AudioContextState | "bypass";
   audioContextSampleRate: number | null;
@@ -1362,6 +1363,9 @@ export class PlayerRuntime {
       isPitchLinked: store.isPitchLinked,
       isEqEnabled: store.isEqEnabled,
       isReverbEnabled: store.isReverbEnabled,
+      loudnessGainDb: store.evenLoudness
+        ? 20 * Math.log10(trackLoudnessGain(this.attachedTrackId))
+        : null,
       audioOutputDeviceId: store.audioOutputDeviceId,
       audioContextState: ctx ? ctx.state : "bypass",
       audioContextSampleRate: ctx ? ctx.sampleRate : null,

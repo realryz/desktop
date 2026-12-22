@@ -78,6 +78,11 @@ function formatCodecsLine(stats: PlayerNerdStats): string {
   return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
+function formatLoudness(gainDb: number | null): string {
+  if (gainDb === null) return "off";
+  return `${gainDb >= 0 ? "+" : ""}${gainDb.toFixed(1)}dB`;
+}
+
 function formatRequestedAt(ts: number | null): string {
   if (!ts) return "—";
   const d = new Date(ts);
@@ -240,7 +245,7 @@ export default function StatsForNerdsModal({
       `Source: ${sourceLine}`,
       `Cache: ${cacheLine}`,
       `Codecs: ${codecsLine}`,
-      `Volume / DSP: ${Math.round(stats.volume * 100)}% / ${stats.playbackRate.toFixed(2)}x / pitch ${stats.pitchSemitones >= 0 ? "+" : ""}${stats.pitchSemitones.toFixed(1)}st / eq:${stats.isEqEnabled ? "on" : "off"} / rev:${stats.isReverbEnabled ? "on" : "off"}`,
+      `Volume / DSP: ${Math.round(stats.volume * 100)}% / ${stats.playbackRate.toFixed(2)}x / pitch ${stats.pitchSemitones >= 0 ? "+" : ""}${stats.pitchSemitones.toFixed(1)}st / eq:${stats.isEqEnabled ? "on" : "off"} / rev:${stats.isReverbEnabled ? "on" : "off"} / loudness:${formatLoudness(stats.loudnessGainDb)}`,
       `Output: ${outputLabel} / ${stats.audioContextSampleRate ? `${(stats.audioContextSampleRate / 1000).toFixed(1)}kHz (${stats.audioContextState})` : "bypass"}`,
       `Buffer Health: ${stats.bufferAheadSec.toFixed(2)} s`,
       `Requested: ${formatRequestedAt(stats.requestedAtMs)} (TTFB ${stats.ttfbMs} ms)`,
@@ -320,7 +325,7 @@ export default function StatsForNerdsModal({
                     stats.isPitchLinked
                       ? "linked"
                       : `${stats.pitchSemitones >= 0 ? "+" : ""}${stats.pitchSemitones.toFixed(1)}st`
-                  } · eq:${stats.isEqEnabled ? "on" : "off"} · rev:${stats.isReverbEnabled ? "on" : "off"}`
+                  } · eq:${stats.isEqEnabled ? "on" : "off"} · rev:${stats.isReverbEnabled ? "on" : "off"} · loudness:${formatLoudness(stats.loudnessGainDb)}`
                 : "—"}
             </span>
           </StatRow>
